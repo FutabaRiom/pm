@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人项目管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===== 浅色模式变量（默认） ===== */
+        :root {
+            --bg: #f5f6fa;
+            --sidebar-bg: #fff;
+            --card-bg: #fff;
+            --primary: #3370ff;
+            --primary-hover: #2860e0;
+            --text: #1f2329;
+            --text-secondary: #8f959e;
+            --border: #dee0e3;
+            --hover-bg: #f5f6f7;
+            --high: #f54a45;
+            --medium: #ff7d00;
+            --low: #8f959e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --table-header-bg: #fafbfc;
+            --subtask-bg: #fafbfc;
+            --board-col-bg: #f5f6f7;
+            --drawer-shadow: rgba(0,0,0,0.1);
+            --modal-shadow: rgba(0,0,0,0.15);
+            --overlay-bg: rgba(0,0,0,0.3);
+            --tag-bg-high: rgba(245,74,69,0.1);
+            --tag-bg-medium: rgba(255,125,0,0.1);
+            --tag-bg-low: rgba(143,149,158,0.1);
+            --chip-bg: rgba(51,112,255,0.1);
+            --kw-chip-bg: rgba(245,158,11,0.12);
+            --kw-chip-color: #d97706;
+            --sys-badge-bg: var(--bg);
+            --btn-danger-bg: rgba(245,74,69,0.1);
+            --btn-danger-hover-bg: rgba(245,74,69,0.2);
+            --scrollbar-thumb: #d1d5db;
+            --scrollbar-thumb-hover: #9ca3af;
+        }
+
+        /* ===== 深色模式变量 ===== */
+        body.dark {
+            --bg: #1a1a2e;
+            --sidebar-bg: #16213e;
+            --card-bg: #1a1a2e;
+            --primary: #4d7cff;
+            --primary-hover: #3b6ce0;
+            --text: #e8e8ed;
+            --text-secondary: #9ca3af;
+            --border: #2d3548;
+            --hover-bg: #232b3e;
+            --high: #ff6b6b;
+            --medium: #ff9f43;
+            --low: #9ca3af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --table-header-bg: #1f2a3c;
+            --subtask-bg: #1f2a3c;
+            --board-col-bg: #16213e;
+            --drawer-shadow: rgba(0,0,0,0.4);
+            --modal-shadow: rgba(0,0,0,0.5);
+            --overlay-bg: rgba(0,0,0,0.6);
+            --tag-bg-high: rgba(255,107,107,0.2);
+            --tag-bg-medium: rgba(255,159,67,0.2);
+            --tag-bg-low: rgba(156,163,175,0.2);
+            --chip-bg: rgba(77,124,255,0.2);
+            --kw-chip-bg: rgba(245,158,11,0.2);
+            --kw-chip-color: #fbbf24;
+            --sys-badge-bg: #232b3e;
+            --btn-danger-bg: rgba(255,107,107,0.2);
+            --btn-danger-hover-bg: rgba(255,107,107,0.3);
+            --scrollbar-thumb: #3a3f5c;
+            --scrollbar-thumb-hover: #5a5f7c;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            font-size: 14px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .container { display: flex; height: 100vh; }
+
+        /* ===== 左侧边栏 ===== */
+        .sidebar {
+            width: 220px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .sidebar-header {
+            padding: 16px 16px 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sidebar-title {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-title .icon {
+            width: 26px; height: 26px;
+            background: var(--primary);
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 13px;
+        }
+        /* 主题切换按钮 */
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .nav-section { padding: 10px 0; }
+        .nav-title {
+            font-size: 11px; color: var(--text-secondary);
+            padding: 0 16px 6px; font-weight: 500; letter-spacing: 0.5px;
+        }
+        .project-list { list-style: none; }
+        .nav-item {
+            padding: 7px 12px 7px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            transition: all 0.15s;
+            position: relative;
+            border-radius: 0 6px 6px 0;
+            margin-right: 8px;
+            color: var(--text);
+        }
+        .nav-item:hover { background: var(--hover-bg); }
+        .nav-item:hover .nav-actions { opacity: 1; }
+        .nav-item.active {
+            background: rgba(51, 112, 255, 0.08);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        body.dark .nav-item.active {
+            background: rgba(77, 124, 255, 0.15);
+        }
+        .nav-item .dot {
+            width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+        }
+        .nav-item .count {
+            margin-left: auto;
+            font-size: 11px; color: var(--text-secondary);
+            background: var(--bg); padding: 1px 5px; border-radius: 8px;
+        }
+        .nav-item.active .count { background: rgba(51,112,255,0.12); color: var(--primary); }
+        body.dark .nav-item.active .count { background: rgba(77,124,255,0.2); }
+        .nav-actions {
+            display: flex; gap: 1px; opacity: 0; transition: opacity 0.15s;
+            margin-left: 2px;
+        }
+        .nav-actions button {
+            background: none; border: none; cursor: pointer;
+            color: var(--text-secondary); font-size: 12px; padding: 2px 3px;
+            border-radius: 3px; line-height: 1;
+        }
+        .nav-actions button:hover { background: var(--border); color: var(--text); }
+        .add-btn {
+            margin: 6px 16px;
+            padding: 7px;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: transparent;
+            width: calc(100% - 32px);
+        }
+        .add-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(51,112,255,0.02); }
+        body.dark .add-btn:hover { background: rgba(77,124,255,0.08); }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 10px 16px;
+            border-top: 1px solid var(--border);
+            display: flex; gap: 6px;
+        }
+        .sidebar-footer button {
+            flex: 1; padding: 5px;
+            border: 1px solid var(--border);
+            background: var(--card-bg); border-radius: 5px;
+            font-size: 11px; color: var(--text-secondary);
+            cursor: pointer; transition: all 0.15s;
+        }
+        .sidebar-footer button:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* ===== 主内容区 ===== */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        .header {
+            background: var(--card-bg);
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header h1 { font-size: 17px; font-weight: 600; }
+        .header-right { display: flex; gap: 10px; align-items: center; }
+        .search-box { position: relative; }
+        .search-box input {
+            padding: 5px 10px 5px 28px;
+            border: 1px solid var(--border); border-radius: 6px;
+            font-size: 13px; width: 180px; outline: none;
+            background: var(--card-bg); color: var(--text);
+        }
+        .search-box input:focus { border-color: var(--primary); }
+        .search-box::before {
+            content: "🔍"; position: absolute; left: 7px; top: 50%;
+            transform: translateY(-50%); font-size: 11px; opacity: 0.5;
+        }
+        .btn {
+            padding: 6px 14px; border-radius: 6px; border: none;
+            font-size: 13px; font-weight: 500; cursor: pointer;
+            transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--card-bg); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--hover-bg); }
+        .btn-text {
+            background: none; border: none; color: var(--primary);
+            font-size: 12px; cursor: pointer; padding: 4px 8px;
+        }
+        .btn-text:hover { text-decoration: underline; }
+
+        /* Tab 导航栏 */
+        .tab-bar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 2px;
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+        .tab-bar::-webkit-scrollbar { display: none; }
+        .tab-item {
+            display: flex; align-items: center; gap: 6px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s;
+            white-space: nowrap;
+            position: relative;
+            user-select: none;
+        }
+        .tab-item:hover { color: var(--text); background: var(--hover-bg); }
+        .tab-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+        .tab-item .tab-icon { font-size: 14px; }
+        .tab-item .tab-close {
+            opacity: 0; margin-left: 2px;
+            font-size: 14px; color: var(--text-secondary);
+            cursor: pointer; padding: 0 2px; border-radius: 3px;
+            transition: all 0.15s;
+        }
+        .tab-item:hover .tab-close { opacity: 1; }
+        .tab-item .tab-close:hover { background: var(--border); color: var(--high); }
+        .tab-add {
+            padding: 8px 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+        .tab-add:hover { background: var(--hover-bg); color: var(--primary); }
+
+        .view-bar {
+            background: var(--card-bg);
+            padding: 8px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .view-switch {
+            display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+        }
+        .view-switch button {
+            padding: 4px 12px; border: none; background: var(--card-bg);
+            font-size: 12px; cursor: pointer; color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+        .view-switch button.active {
+            background: var(--primary); color: #fff;
+        }
+        .view-info {
+            font-size: 12px; color: var(--text-secondary);
+        }
+
+        /* ===== 列表视图 ===== */
+        .content { flex: 1; overflow-y: auto; padding: 16px 24px; }
+        .task-group { margin-bottom: 8px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border); overflow: hidden; }
+        .group-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer; user-select: none;
+            transition: background 0.15s;
+        }
+        .group-header:hover { background: var(--hover-bg); }
+        .group-header .arrow {
+            font-size: 12px; color: var(--text-secondary);
+            transition: transform 0.2s; width: 16px; text-align: center;
+        }
+        .group-header.collapsed .arrow { transform: rotate(-90deg); }
+        .group-header .group-name { font-weight: 600; font-size: 14px; }
+        .group-header .group-count {
+            font-size: 12px; color: var(--text-secondary);
+            margin-left: 4px;
+        }
+        .group-header .group-keywords {
+            display: flex; gap: 4px; margin-left: 8px;
+        }
+        .group-header .group-keywords .kw-tag {
+            font-size: 10px; padding: 1px 6px; border-radius: 4px;
+            background: rgba(51,112,255,0.08); color: var(--primary);
+        }
+        body.dark .group-header .group-keywords .kw-tag {
+            background: rgba(77,124,255,0.15);
+        }
+        .group-header .group-keywords .kw-tag.auto {
+            background: rgba(16,185,129,0.08); color: var(--success);
+        }
+        body.dark .group-header .group-keywords .kw-tag.auto {
+            background: rgba(16,185,129,0.2);
+        }
+        .group-header .sys-badge {
+            font-size: 10px; color: var(--text-secondary);
+            background: var(--sys-badge-bg); padding: 1px 6px; border-radius: 4px;
+            margin-left: 6px;
+        }
+        .group-header .group-actions {
+            margin-left: auto; display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s;
+        }
+        .group-header:hover .group-actions { opacity: 1; }
+        .group-actions button {
+            background: none; border: none; cursor: pointer;
+            color: var(--text-secondary); font-size: 14px; padding: 2px 6px; border-radius: 4px;
+        }
+        .group-actions button:hover { background: var(--border); }
+
+        .task-table { width: 100%; border-collapse: collapse; }
+        .task-table th {
+            text-align: left; padding: 10px 14px;
+            font-size: 12px; color: var(--text-secondary); font-weight: 500;
+            border-bottom: 1px solid var(--border); background: var(--table-header-bg);
+        }
+        .task-table td {
+            padding: 11px 14px; border-bottom: 1px solid var(--border);
+            font-size: 13px; vertical-align: middle;
+            color: var(--text);
+        }
+        .task-table tr:hover td { background: var(--hover-bg); }
+        .task-table tr:last-child td { border-bottom: none; }
+
+        .task-checkbox {
+            width: 16px; height: 16px; border: 2px solid var(--border);
+            border-radius: 4px; cursor: pointer; display: inline-flex;
+            align-items: center; justify-content: center; transition: all 0.15s;
+            flex-shrink: 0; color: var(--text);
+        }
+        .task-checkbox:hover { border-color: var(--primary); }
+        .task-checkbox.checked {
+            background: var(--primary); border-color: var(--primary); color: #fff;
+        }
+        .task-row { cursor: pointer; }
+        .task-name-cell { display: flex; align-items: center; gap: 10px; }
+        .task-name { font-weight: 500; }
+        .task-name.done { text-decoration: line-through; color: var(--text-secondary); }
+
+        .priority-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12px; padding: 2px 8px; border-radius: 4px; font-weight: 500;
+        }
+        .priority-high { background: var(--tag-bg-high); color: var(--high); }
+        .priority-medium { background: var(--tag-bg-medium); color: var(--medium); }
+        .priority-low { background: var(--tag-bg-low); color: var(--low); }
+
+        .tag {
+            display: inline-block; padding: 1px 7px; border-radius: 4px;
+            font-size: 11px; margin-right: 3px;
+        }
+
+        .progress-bar {
+            width: 70px; height: 5px; background: var(--border);
+            border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle;
+        }
+        .progress-fill {
+            height: 100%; background: var(--primary); border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            font-size: 11px; color: var(--text-secondary); margin-left: 5px;
+        }
+
+        .assignee {
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .avatar {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--primary); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 600;
+        }
+
+        .date-range { color: var(--text-secondary); font-size: 12px; }
+        .date-range.overdue { color: var(--high); font-weight: 600; }
+        .date-range.near { color: var(--warning); font-weight: 600; }
+
+        .subtask-row { background: var(--subtask-bg); }
+        .subtask-row td { padding: 5px 14px 5px 48px; font-size: 12px; color: var(--text-secondary); }
+
+        /* ===== 看板视图：按分组展示 ===== */
+        .board-view { display: none; flex: 1; padding: 16px 24px; gap: 16px; overflow-x: auto; }
+        .board-view.active { display: flex; }
+        .board-column {
+            min-width: 280px; max-width: 320px; flex: 1;
+            display: flex; flex-direction: column;
+        }
+        .board-column-header {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 12px; padding: 0 4px;
+        }
+        .board-column-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .board-column-header .name { font-weight: 600; font-size: 14px; }
+        .board-column-header .count {
+            margin-left: auto; font-size: 12px; color: var(--text-secondary);
+            background: var(--bg); padding: 1px 8px; border-radius: 10px;
+        }
+        .board-column-body {
+            flex: 1; background: var(--board-col-bg); border-radius: 8px;
+            padding: 10px; overflow-y: auto; min-height: 150px;
+            border: 2px dashed transparent; transition: all 0.2s;
+        }
+        .board-column-body.drag-over {
+            border-color: var(--primary); background: rgba(51,112,255,0.04);
+        }
+        body.dark .board-column-body.drag-over {
+            background: rgba(77,124,255,0.08);
+        }
+        .board-card {
+            background: var(--card-bg); border-radius: 8px;
+            padding: 12px; margin-bottom: 8px;
+            border: 1px solid var(--border);
+            cursor: grab; transition: all 0.2s;
+            color: var(--text);
+        }
+        .board-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transform: translateY(-1px);
+        }
+        body.dark .board-card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+        .board-card.dragging { opacity: 0.5; }
+        .board-card .card-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 6px;
+        }
+        .board-card .card-title { font-weight: 500; font-size: 13px; line-height: 1.4; flex: 1; }
+        .board-card .card-status {
+            font-size: 11px; padding: 1px 6px; border-radius: 4px;
+            margin-bottom: 6px; display: inline-block;
+        }
+        .board-card .card-status.todo { background: rgba(245,158,11,0.1); color: #d97706; }
+        .board-card .card-status.doing { background: rgba(59,130,246,0.1); color: #2563eb; }
+        .board-card .card-status.done { background: rgba(16,185,129,0.1); color: #059669; }
+        .board-card .card-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 8px;
+        }
+        .board-card .card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+        .board-card .card-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+
+        /* ===== 弹窗 ===== */
+        .drawer-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--overlay-bg); z-index: 1000;
+            display: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .drawer-overlay.active { display: block; opacity: 1; }
+        .drawer {
+            position: fixed; top: 0; right: 0; bottom: 0;
+            width: 520px; max-width: 90vw;
+            background: var(--card-bg); z-index: 1001;
+            box-shadow: -4px 0 24px var(--drawer-shadow);
+            display: flex; flex-direction: column;
+            transform: translateX(100%); transition: transform 0.3s ease;
+        }
+        .drawer.active { transform: translateX(0); }
+        .drawer-header {
+            padding: 14px 20px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .drawer-header h2 { font-size: 15px; font-weight: 600; }
+        .drawer-close {
+            background: none; border: none; font-size: 20px;
+            cursor: pointer; color: var(--text-secondary); line-height: 1;
+        }
+        .drawer-close:hover { color: var(--text); }
+        .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+        .drawer-footer {
+            padding: 14px 20px; border-top: 1px solid var(--border);
+            display: flex; justify-content: flex-end; gap: 10px;
+        }
+
+        .form-section { margin-bottom: 20px; }
+        .form-section-title {
+            font-size: 12px; font-weight: 600; color: var(--text-secondary);
+            margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .form-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+            margin-bottom: 14px;
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-size: 12px; color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="number"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%; padding: 7px 10px;
+            border: 1px solid var(--border); border-radius: 6px;
+            font-size: 13px; font-family: inherit; outline: none;
+            transition: border-color 0.15s;
+            background: var(--card-bg); color: var(--text);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+        .form-group textarea { resize: vertical; min-height: 70px; }
+        .title-input {
+            font-size: 17px !important; font-weight: 600;
+            border: none !important; padding: 6px 0 !important;
+            border-bottom: 2px solid var(--border) !important; border-radius: 0 !important;
+        }
+        .title-input:focus { border-bottom-color: var(--primary) !important; }
+        .title-input::placeholder { font-weight: 400; color: #bbb; }
+
+        .progress-input-group {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .progress-input-group input[type="range"] { flex: 1; cursor: pointer; }
+        .progress-input-group input[type="number"] { width: 55px; text-align: center; }
+
+        .tag-input-container {
+            display: flex; flex-wrap: wrap; gap: 5px;
+            padding: 5px; border: 1px solid var(--border); border-radius: 6px;
+            min-height: 34px; align-items: center;
+            background: var(--card-bg);
+        }
+        .tag-input-container:focus-within { border-color: var(--primary); }
+        .tag-chip {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 2px 7px; border-radius: 4px; font-size: 11px;
+            background: var(--chip-bg); color: var(--primary);
+        }
+        .tag-chip .remove { cursor: pointer; font-size: 13px; }
+        .tag-chip .remove:hover { color: var(--high); }
+        .tag-input {
+            border: none; outline: none; flex: 1; min-width: 50px;
+            font-size: 12px; padding: 2px; background: transparent; color: var(--text);
+        }
+
+        .subtask-list { margin-top: 6px; }
+        .subtask-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 6px 0; border-bottom: 1px solid var(--border);
+        }
+        .subtask-item:last-child { border-bottom: none; }
+        .subtask-item input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; }
+        .subtask-item .subtask-text {
+            flex: 1; border: none; background: transparent;
+            font-size: 13px; outline: none; color: var(--text);
+        }
+        .subtask-item .subtask-text:focus { border-bottom: 1px solid var(--primary); }
+        .subtask-item .subtask-text.done { text-decoration: line-through; color: var(--text-secondary); }
+        .subtask-item .subtask-delete {
+            background: none; border: none; color: var(--text-secondary);
+            cursor: pointer; font-size: 15px; opacity: 0; transition: opacity 0.15s;
+        }
+        .subtask-item:hover .subtask-delete { opacity: 1; }
+        .subtask-item .subtask-delete:hover { color: var(--high); }
+        .add-subtask-btn {
+            display: flex; align-items: center; gap: 5px;
+            padding: 6px 0; color: var(--primary); font-size: 12px;
+            cursor: pointer; background: none; border: none;
+        }
+        .add-subtask-btn:hover { text-decoration: underline; }
+
+        .btn-danger {
+            background: var(--btn-danger-bg); color: var(--high); margin-right: auto;
+        }
+        .btn-danger:hover { background: var(--btn-danger-hover-bg); }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px; color: var(--text-secondary);
+        }
+
+        .hint-text {
+            font-size: 11px; color: var(--text-secondary);
+            margin-top: 4px; line-height: 1.5;
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--overlay-bg); z-index: 2000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--card-bg); border-radius: 12px;
+            width: 440px; max-width: 90vw;
+            box-shadow: 0 20px 60px var(--modal-shadow);
+            animation: modalIn 0.25s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-box .modal-header {
+            padding: 14px 18px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-box .modal-body { padding: 18px; }
+        .modal-box .modal-footer {
+            padding: 12px 18px; border-top: 1px solid var(--border);
+            display: flex; justify-content: flex-end; gap: 8px;
+        }
+        .color-options {
+            display: flex; gap: 8px; flex-wrap: wrap;
+        }
+        .color-option {
+            width: 26px; height: 26px; border-radius: 50%;
+            cursor: pointer; border: 3px solid transparent;
+            transition: all 0.15s;
+        }
+        .color-option:hover { transform: scale(1.1); }
+        .color-option.selected { border-color: var(--text); }
+
+        .kw-input-container {
+            display: flex; flex-wrap: wrap; gap: 5px;
+            padding: 5px; border: 1px solid var(--border); border-radius: 6px;
+            min-height: 34px; align-items: center;
+            background: var(--card-bg);
+        }
+        .kw-input-container:focus-within { border-color: var(--primary); }
+        .kw-chip {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 2px 7px; border-radius: 4px; font-size: 11px;
+            background: var(--kw-chip-bg); color: var(--kw-chip-color);
+        }
+        .kw-chip .remove { cursor: pointer; font-size: 13px; }
+        .kw-chip .remove:hover { color: var(--high); }
+        .kw-input {
+            border: none; outline: none; flex: 1; min-width: 50px;
+            font-size: 12px; padding: 2px; background: transparent; color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <div class="icon">📋</div>
+                    <span>项目管理</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="切换深浅色模式" onclick="toggleTheme()">🌙</button>
+            </div>
+            <div class="nav-section">
+                <div class="nav-title">项目</div>
+                <ul class="project-list" id="projectList"></ul>
+                <button class="add-btn" onclick="openProjectModal()">+ 新建项目</button>
+            </div>
+            <div class="sidebar-footer">
+                <button onclick="exportData()">📤 导出</button>
+                <button onclick="document.getElementById('importFile').click()">📥 导入</button>
+                <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(this)">
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <div class="header-left">
+                    <h1 id="pageTitle">RCIA 战队运营</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="搜索任务..." oninput="render()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openTaskDrawer()">+ 新建任务</button>
+                </div>
+            </div>
+
+            <div class="tab-bar" id="tabBar"></div>
+
+            <div class="view-bar">
+                <div class="view-switch">
+                    <button class="active" onclick="switchView('list')" id="btnListView">📋 列表</button>
+                    <button onclick="switchView('board')" id="btnBoardView">📊 看板</button>
+                </div>
+                <div class="view-info" id="viewInfo">共 0 个任务</div>
+            </div>
+
+            <div class="content" id="listView"></div>
+            <div class="board-view" id="boardView"></div>
+        </main>
+    </div>
+
+    <!-- 任务侧滑弹窗 -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeTaskDrawer()"></div>
+    <div class="drawer" id="taskDrawer">
+        <div class="drawer-header">
+            <h2 id="drawerTitle">新建任务</h2>
+            <button class="drawer-close" onclick="closeTaskDrawer()">&times;</button>
+        </div>
+        <div class="drawer-body">
+            <div class="form-group">
+                <input type="text" class="title-input" id="taskTitle" placeholder="请输入任务的标题" oninput="autoMatchGroup()">
+            </div>
+            <div class="form-group">
+                <textarea id="taskDesc" placeholder="点击添加任务描述..."></textarea>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title">基本信息</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>执行人</label>
+                        <input type="text" id="taskAssignee" placeholder="输入执行人姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>优先级</label>
+                        <select id="taskPriority">
+                            <option value="high">🔴 高优先级</option>
+                            <option value="medium" selected>🟡 中优先级</option>
+                            <option value="low">⚪ 低优先级</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>开始时间</label>
+                        <input type="date" id="taskStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label>结束时间</label>
+                        <input type="date" id="taskEndDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>所属项目</label>
+                    <select id="taskProject" onchange="onProjectChange()"></select>
+                </div>
+                <div class="form-group">
+                    <label>工作模块</label>
+                    <select id="taskModule"></select>
+                </div>
+                <div class="form-group">
+                    <label>所属分组</label>
+                    <select id="taskGroup"></select>
+                    <button class="btn-text" onclick="openGroupModalFromTask()" style="margin-top:6px">+ 新建分组</button>
+                </div>
+                <div class="form-group">
+                    <label>进度</label>
+                    <div class="progress-input-group">
+                        <input type="range" id="taskProgressRange" min="0" max="100" value="0" oninput="syncProgress('range')">
+                        <input type="number" id="taskProgressNum" min="0" max="100" value="0" oninput="syncProgress('num')">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>标签</label>
+                    <div class="tag-input-container" id="tagContainer" onclick="document.getElementById('tagInput').focus()">
+                        <input type="text" class="tag-input" id="tagInput" placeholder="输入标签按回车添加">
+                    </div>
+                </div>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title">子任务</div>
+                <div class="subtask-list" id="subtaskList"></div>
+                <button class="add-subtask-btn" onclick="addSubtask()">+ 添加子任务</button>
+            </div>
+            <input type="hidden" id="taskId">
+            <input type="hidden" id="taskStatus" value="todo">
+        </div>
+        <div class="drawer-footer">
+            <button class="btn btn-danger" id="deleteTaskBtn" style="display:none" onclick="deleteTask()">删除任务</button>
+            <button class="btn btn-secondary" onclick="closeTaskDrawer()">取消</button>
+            <button class="btn btn-primary" onclick="saveTask()">保存</button>
+        </div>
+    </div>
+
+    <!-- 项目弹窗 -->
+    <div class="modal-overlay" id="projectModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="projectModalTitle">新建项目</h2>
+                <button class="drawer-close" onclick="closeProjectModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editProjectId">
+                <div class="form-group">
+                    <label>项目名称</label>
+                    <input type="text" id="projectName" placeholder="输入项目名称">
+                </div>
+                <div class="form-group">
+                    <label>项目颜色</label>
+                    <div class="color-options" id="colorOptions"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="deleteProjectBtn" style="display:none" onclick="deleteProject()">删除</button>
+                <button class="btn btn-secondary" onclick="closeProjectModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveProject()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 工作模块弹窗 -->
+    <div class="modal-overlay" id="moduleModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="moduleModalTitle">新建工作模块</h2>
+                <button class="drawer-close" onclick="closeModuleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editModuleId">
+                <div class="form-group">
+                    <label>模块名称</label>
+                    <input type="text" id="moduleName" placeholder="输入工作模块名称">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="deleteModuleBtn" style="display:none" onclick="deleteModule()">删除</button>
+                <button class="btn btn-secondary" onclick="closeModuleModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveModule()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分组弹窗 -->
+    <div class="modal-overlay" id="groupModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="groupModalTitle">新建分组</h2>
+                <button class="drawer-close" onclick="closeGroupModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editGroupId">
+                <div class="form-group">
+                    <label>分组名称</label>
+                    <input type="text" id="groupName" placeholder="输入分组名称">
+                </div>
+                <div class="form-group">
+                    <label>关键字 <span style="font-weight:400;color:var(--text-secondary)">（任务标题匹配关键字自动归入此分组）</span></label>
+                    <div class="kw-input-container" id="kwContainer" onclick="document.getElementById('kwInput').focus()">
+                        <input type="text" class="kw-input" id="kwInput" placeholder="输入关键字按回车添加">
+                    </div>
+                    <div class="hint-text">💡 新建任务时标题包含关键字会自动归入对应分组<br>💡 「近期工作」「临时工作」完成时自动归档到「已完成」<br>💡 「未来工作」中截止日期3天内的自动移到「近期工作」</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="deleteGroupBtn" style="display:none" onclick="deleteGroup()">删除</button>
+                <button class="btn btn-secondary" onclick="closeGroupModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveGroup()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'pm_system_v9';
+        const THEME_KEY = 'pm_theme';
+        const COLORS = ['#3370ff','#34d399','#f59e0b','#f54a45','#8b5cf6','#ec4899','#06b6d4','#10b981'];
+        const TAG_COLORS = ['rgba(51,112,255,0.1)', 'rgba(52,211,153,0.15)', 'rgba(245,158,11,0.15)', 'rgba(245,74,69,0.1)', 'rgba(139,92,246,0.1)'];
+        const TAG_TEXT_COLORS = ['#3370ff', '#059669', '#d97706', '#dc2626', '#7c3aed'];
+        const TAB_ICONS = ['📋','📊','🎯','📝','⚙️','🔧','📅','✅'];
+        const NEAR_DAYS = 3;
+
+        // 分组绑定 projectId，所有模块共享
+        let data = {
+            projects: [
+                { id: 'p1', name: 'RCIA 战队运营', color: '#3370ff' }
+            ],
+            modules: [
+                { id: 'm1', name: '营运工作', projectId: 'p1', order: 1 },
+                { id: 'm2', name: '自我提升', projectId: 'p1', order: 2 },
+                { id: 'm3', name: '新人培养', projectId: 'p1', order: 3 }
+            ],
+            groups: [
+                { id: 'g-todo', name: '待办', projectId: 'p1', order: 0, keywords: [], isSystem: true },
+                { id: 'g1', name: '近期工作', projectId: 'p1', order: 1, keywords: ['近期','紧急','马上'], isSystem: false },
+                { id: 'g2', name: '临时工作', projectId: 'p1', order: 2, keywords: ['临时','突发','应急'], isSystem: false },
+                { id: 'g3', name: '未来工作', projectId: 'p1', order: 3, keywords: ['未来','计划','筹备'], isSystem: false },
+                { id: 'g-done', name: '已完成', projectId: 'p1', order: 99, keywords: [], isSystem: true }
+            ],
+            tasks: [
+                {
+                    id: 't1', title: '整理工作流', priority: 'medium', status: 'todo',
+                    startDate: '', endDate: '', projectId: 'p1', moduleId: 'm1', groupId: 'g1',
+                    assignee: 'Rio', progress: 0, tags: ['运营'],
+                    desc: '', subtasks: []
+                },
+                {
+                    id: 't2', title: '周边设计', priority: 'medium', status: 'todo',
+                    startDate: '', endDate: '', projectId: 'p1', moduleId: 'm1', groupId: 'g1',
+                    assignee: 'Rio', progress: 0, tags: ['设计'],
+                    desc: '', subtasks: []
+                },
+                {
+                    id: 't3', title: '五一后视频拍摄', priority: 'medium', status: 'todo',
+                    startDate: '2026-05-06', endDate: '2026-05-10', projectId: 'p1', moduleId: 'm1', groupId: 'g1',
+                    assignee: 'Rio', progress: 0, tags: ['视频'],
+                    desc: '', subtasks: [{id:'st1', text:'脚本撰写', done:false}, {id:'st2', text:'场地预约', done:false}]
+                },
+                {
+                    id: 't4', title: '劳动节海报、新成员融入', priority: 'medium', status: 'todo',
+                    startDate: '', endDate: '', projectId: 'p1', moduleId: 'm1', groupId: 'g1',
+                    assignee: 'Rio', progress: 0, tags: ['海报','招新'],
+                    desc: '', subtasks: []
+                },
+                {
+                    id: 't5', title: '小红书rm行话贴征集', priority: 'medium', status: 'todo',
+                    startDate: '', endDate: '', projectId: 'p1', moduleId: 'm1', groupId: 'g1',
+                    assignee: 'Rio', progress: 0, tags: ['社媒'],
+                    desc: '', subtasks: []
+                },
+                {
+                    id: 't6', title: '赞助视频拍摄', priority: 'medium', status: 'todo',
+                    startDate: '', endDate: '', projectId: 'p1', moduleId: 'm1', groupId: 'g1',
+                    assignee: '不留名的名人', progress: 0, tags: ['赞助','视频'],
+                    desc: '', subtasks: []
+                }
+            ]
+        };
+
+        let currentProjectId = 'p1';
+        let currentModuleId = 'm1';
+        let currentView = 'list';
+        let draggedTaskId = null;
+        let editingTaskId = null;
+        let collapsedGroups = new Set();
+        let pendingGroupModalProjectId = '';
+        let currentGroupKeywords = [];
+
+        // 主题管理
+        function applyTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            const isDark = saved === 'dark';
+            document.body.classList.toggle('dark', isDark);
+            updateThemeIcon(isDark);
+        }
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            updateThemeIcon(isDark);
+        }
+        function updateThemeIcon(isDark) {
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.textContent = isDark ? '☀️' : '🌙';
+            }
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    data = parsed;
+                    if (parsed.collapsedGroups) collapsedGroups = new Set(parsed.collapsedGroups);
+                } catch(e) {}
+            }
+        }
+        function saveData() {
+            const toSave = { ...data, collapsedGroups: Array.from(collapsedGroups) };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        }
+        function generateId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
+
+        function getProjectModules(pid) {
+            return data.modules.filter(m => m.projectId === pid).sort((a,b) => a.order - b.order);
+        }
+        function getProjectGroups(pid) {
+            return data.groups.filter(g => g.projectId === pid).sort((a,b) => a.order - b.order);
+        }
+        function getSystemGroup(pid, type) {
+            const groups = getProjectGroups(pid);
+            if (type === 'todo') return groups.find(g => g.isSystem && g.name === '待办');
+            if (type === 'done') return groups.find(g => g.isSystem && g.name === '已完成');
+            return null;
+        }
+
+        // ==================== 智能分组逻辑 ====================
+        function autoGroupOnComplete(task) {
+            const group = data.groups.find(g => g.id === task.groupId);
+            if (!group || group.isSystem) return false;
+            if ((group.name === '近期工作' || group.name === '临时工作') && task.status === 'done') {
+                const doneGroup = getSystemGroup(task.projectId, 'done');
+                if (doneGroup) { task.groupId = doneGroup.id; return true; }
+            }
+            return false;
+        }
+
+        function autoGroupOnNearDeadline(task) {
+            if (task.status === 'done') return false;
+            const group = data.groups.find(g => g.id === task.groupId);
+            if (!group || group.name !== '未来工作') return false;
+            if (!task.endDate) return false;
+            const end = new Date(task.endDate);
+            const now = new Date(); now.setHours(0,0,0,0);
+            const diffDays = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+            if (diffDays <= NEAR_DAYS && diffDays >= 0) {
+                const recentGroup = data.groups.find(g => g.projectId === task.projectId && g.name === '近期工作');
+                if (recentGroup) { task.groupId = recentGroup.id; return true; }
+            }
+            return false;
+        }
+
+        function matchGroupByKeywords(title, projectId) {
+            if (!title) return null;
+            const groups = getProjectGroups(projectId);
+            const lowerTitle = title.toLowerCase();
+            for (const g of groups) {
+                if (g.isSystem) continue;
+                for (const kw of g.keywords || []) {
+                    if (lowerTitle.includes(kw.toLowerCase())) return g.id;
+                }
+            }
+            return null;
+        }
+
+        function runAutoGroup() {
+            let changed = false;
+            data.tasks.forEach(t => {
+                if (t.projectId === currentProjectId) {
+                    if (autoGroupOnNearDeadline(t)) changed = true;
+                }
+            });
+            if (changed) saveData();
+        }
+
+        // ==================== 渲染 ====================
+        function render() {
+            runAutoGroup();
+            renderProjects();
+            renderTabs();
+            updatePageTitle();
+            updateViewInfo();
+            if (currentView === 'list') {
+                renderListView();
+                document.getElementById('listView').style.display = 'block';
+                document.getElementById('boardView').classList.remove('active');
+            } else {
+                renderBoardView();
+                document.getElementById('listView').style.display = 'none';
+                document.getElementById('boardView').classList.add('active');
+            }
+        }
+
+        function renderProjects() {
+            const list = document.getElementById('projectList');
+            list.innerHTML = '';
+            data.projects.forEach(p => {
+                const count = data.tasks.filter(t => t.projectId === p.id).length;
+                const li = document.createElement('li');
+                li.className = 'nav-item' + (p.id === currentProjectId ? ' active' : '');
+                li.onclick = (e) => {
+                    if (e.target.closest('.nav-actions')) return;
+                    switchProject(p.id);
+                };
+                li.innerHTML = `
+                    <div class="dot" style="background:${p.color}"></div>
+                    <span>${escapeHtml(p.name)}</span>
+                    <span class="count">${count}</span>
+                    <div class="nav-actions">
+                        <button onclick="editProject('${p.id}')" title="编辑">✏️</button>
+                        <button onclick="deleteProjectById('${p.id}')" title="删除">🗑️</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function switchProject(pid) {
+            currentProjectId = pid;
+            const modules = getProjectModules(pid);
+            currentModuleId = modules[0]?.id || '';
+            collapsedGroups.clear();
+            render();
+        }
+
+        function renderTabs() {
+            const bar = document.getElementById('tabBar');
+            const modules = getProjectModules(currentProjectId);
+            let html = '';
+            modules.forEach((m, i) => {
+                const icon = TAB_ICONS[i % TAB_ICONS.length];
+                const isActive = m.id === currentModuleId;
+                html += `<div class="tab-item ${isActive ? 'active' : ''}" onclick="switchModule('${m.id}')">
+                    <span class="tab-icon">${icon}</span>
+                    <span>${escapeHtml(m.name)}</span>
+                    <span class="tab-close" onclick="event.stopPropagation();editModule('${m.id}')">✏️</span>
+                    <span class="tab-close" onclick="event.stopPropagation();deleteModuleById('${m.id}')">&times;</span>
+                </div>`;
+            });
+            html += `<div class="tab-add" onclick="openModuleModal()" title="新建工作模块">+</div>`;
+            bar.innerHTML = html;
+        }
+
+        function switchModule(mid) {
+            currentModuleId = mid;
+            collapsedGroups.clear();
+            render();
+        }
+
+        function updatePageTitle() {
+            const p = data.projects.find(x => x.id === currentProjectId);
+            document.getElementById('pageTitle').textContent = p ? p.name : '项目管理';
+        }
+
+        function updateViewInfo() {
+            const tasks = getFilteredTasks();
+            const done = tasks.filter(t => t.status === 'done').length;
+            document.getElementById('viewInfo').textContent = `共 ${tasks.length} 个任务 · 已完成 ${done} 个`;
+        }
+
+        function getFilteredTasks() {
+            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            let tasks = data.tasks.filter(t => t.projectId === currentProjectId && t.moduleId === currentModuleId);
+            if (search) tasks = tasks.filter(t => t.title.toLowerCase().includes(search));
+            return tasks;
+        }
+
+        // ==================== 列表视图 ====================
+        function renderListView() {
+            const container = document.getElementById('listView');
+            const tasks = getFilteredTasks();
+            const groups = getProjectGroups(currentProjectId);
+
+            if (tasks.length === 0) {
+                container.innerHTML = `<div class="empty-state"><p>当前模块暂无任务，点击右上角「+ 新建任务」添加</p></div>`;
+                return;
+            }
+
+            let html = '';
+            groups.forEach(g => {
+                const groupTasks = tasks.filter(t => t.groupId === g.id);
+                if (groupTasks.length === 0) return;
+
+                const doneCount = groupTasks.filter(t => t.status === 'done').length;
+                const isCollapsed = collapsedGroups.has(g.id);
+                const isSystem = g.isSystem;
+                const kwTags = (g.keywords || []).map(k => `<span class="kw-tag">${escapeHtml(k)}</span>`).join('');
+                const autoTag = g.name === '近期工作' || g.name === '临时工作' ? '<span class="kw-tag auto">完成→已完成</span>' : 
+                               g.name === '未来工作' ? '<span class="kw-tag auto">临期→近期</span>' : '';
+
+                html += `<div class="task-group">
+                    <div class="group-header ${isCollapsed ? 'collapsed' : ''}" onclick="toggleGroup('${g.id}')">
+                        <span class="arrow">▼</span>
+                        <span class="group-name">${escapeHtml(g.name)}</span>
+                        ${isSystem ? '<span class="sys-badge">🔒 系统</span>' : ''}
+                        <span class="group-count">${doneCount}/${groupTasks.length}</span>
+                        <div class="group-keywords">${kwTags}${autoTag}</div>
+                        <div class="group-actions">
+                            ${!isSystem ? `<button onclick="event.stopPropagation();editGroup('${g.id}')" title="编辑分组">✏️</button>` : ''}
+                            ${!isSystem ? `<button onclick="event.stopPropagation();deleteGroupById('${g.id}')" title="删除分组">🗑️</button>` : ''}
+                            <button onclick="event.stopPropagation();openTaskDrawer(null,'${g.id}')" title="添加任务">+</button>
+                        </div>
+                    </div>`;
+
+                if (!isCollapsed) {
+                    html += `<table class="task-table">
+                        <thead><tr>
+                            <th style="width:36px"></th>
+                            <th>任务名称</th>
+                            <th style="width:90px">执行人</th>
+                            <th style="width:100px">优先级</th>
+                            <th style="width:130px">标签</th>
+                            <th style="width:100px">进度</th>
+                            <th style="width:150px">日期</th>
+                        </tr></thead><tbody>`;
+                    groupTasks.forEach(task => {
+                        html += renderTaskRow(task);
+                        if (task.subtasks && task.subtasks.length > 0) {
+                            task.subtasks.forEach(st => {
+                                html += `<tr class="subtask-row"><td></td><td colspan="6">
+                                    <span style="margin-left:20px">├─ ${escapeHtml(st.text)} ${st.done ? '✓' : ''}</span>
+                                </td></tr>`;
+                            });
+                        }
+                    });
+                    html += '</tbody></table>';
+                }
+                html += '</div>';
+            });
+
+            const ungrouped = tasks.filter(t => !groups.some(g => g.id === t.groupId));
+            if (ungrouped.length > 0) {
+                html += `<div class="task-group">
+                    <div class="group-header">
+                        <span class="arrow">▼</span>
+                        <span class="group-name">未分组</span>
+                        <span class="group-count">${ungrouped.length}</span>
+                        <div class="group-actions">
+                            <button onclick="event.stopPropagation();openTaskDrawer(null,'')" title="添加任务">+</button>
+                        </div>
+                    </div>
+                    <table class="task-table">
+                        <thead><tr>
+                            <th style="width:36px"></th>
+                            <th>任务名称</th>
+                            <th style="width:90px">执行人</th>
+                            <th style="width:100px">优先级</th>
+                            <th style="width:130px">标签</th>
+                            <th style="width:100px">进度</th>
+                            <th style="width:150px">日期</th>
+                        </tr></thead><tbody>`;
+                ungrouped.forEach(task => { html += renderTaskRow(task); });
+                html += '</tbody></table></div>';
+            }
+
+            container.innerHTML = html || `<div class="empty-state"><p>当前模块暂无任务</p></div>`;
+        }
+
+        function renderTaskRow(task) {
+            const isDone = task.status === 'done';
+            const priorityCls = { high: 'priority-high', medium: 'priority-medium', low: 'priority-low' };
+            const priorityText = { high: '高', medium: '中', low: '低' };
+
+            let dateStr = '待添加 - 待添加';
+            let dateCls = '';
+            if (task.startDate || task.endDate) {
+                dateStr = (task.startDate || '待添加') + ' - ' + (task.endDate || '待添加');
+                if (task.endDate && !isDone) {
+                    const end = new Date(task.endDate);
+                    const now = new Date(); now.setHours(0,0,0,0);
+                    const diff = Math.ceil((end - now) / (1000*60*60*24));
+                    if (diff < 0) dateCls = 'overdue';
+                    else if (diff <= NEAR_DAYS) dateCls = 'near';
+                }
+            }
+
+            let tagsHtml = '';
+            if (task.tags && task.tags.length > 0) {
+                task.tags.forEach((tag, i) => {
+                    const ci = i % TAG_COLORS.length;
+                    tagsHtml += `<span class="tag" style="background:${TAG_COLORS[ci]};color:${TAG_TEXT_COLORS[ci]}">${escapeHtml(tag)}</span>`;
+                });
+            } else {
+                tagsHtml = '<span style="color:var(--text-secondary);font-size:11px">待添加</span>';
+            }
+
+            return `<tr class="task-row" onclick="editTask('${task.id}')">
+                <td onclick="event.stopPropagation();toggleTaskStatus('${task.id}')">
+                    <div class="task-checkbox ${isDone ? 'checked' : ''}">${isDone ? '✓' : ''}</div>
+                </td>
+                <td>
+                    <div class="task-name-cell">
+                        <span class="task-name ${isDone ? 'done' : ''}">${escapeHtml(task.title)}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="assignee">
+                        <div class="avatar">${task.assignee ? task.assignee.charAt(0).toUpperCase() : '?'}</div>
+                        <span>${escapeHtml(task.assignee || '未分配')}</span>
+                    </div>
+                </td>
+                <td><span class="priority-badge ${priorityCls[task.priority]}">${priorityText[task.priority]}优先级</span></td>
+                <td>${tagsHtml}</td>
+                <td>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${task.progress}%"></div></div>
+                    <span class="progress-text">${task.progress}%</span>
+                </td>
+                <td class="date-range ${dateCls}">${dateStr}</td>
+            </tr>`;
+        }
+
+        // ==================== 看板视图：按分组展示 ====================
+        function renderBoardView() {
+            const container = document.getElementById('boardView');
+            const tasks = getFilteredTasks();
+            const groups = getProjectGroups(currentProjectId);
+            const groupColors = ['#f59e0b', '#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#06b6d4'];
+
+            if (tasks.length === 0) {
+                container.innerHTML = '<div class="empty-state" style="padding:60px"><p>当前模块暂无任务</p></div>';
+                return;
+            }
+
+            let html = '';
+            groups.forEach((g, i) => {
+                const groupTasks = tasks.filter(t => t.groupId === g.id);
+                if (groupTasks.length === 0) return;
+
+                const color = groupColors[i % groupColors.length];
+                html += `<div class="board-column">
+                    <div class="board-column-header">
+                        <div class="dot" style="background:${color}"></div>
+                        <span class="name">${escapeHtml(g.name)}</span>
+                        <span class="count">${groupTasks.length}</span>
+                    </div>
+                    <div class="board-column-body" ondrop="dropOnGroup(event,'${g.id}')" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+                        ${groupTasks.map(t => renderBoardCard(t)).join('')}
+                    </div>
+                </div>`;
+            });
+
+            const ungrouped = tasks.filter(t => !groups.some(g => g.id === t.groupId));
+            if (ungrouped.length > 0) {
+                html += `<div class="board-column">
+                    <div class="board-column-header">
+                        <div class="dot" style="background:#8f959e"></div>
+                        <span class="name">未分组</span>
+                        <span class="count">${ungrouped.length}</span>
+                    </div>
+                    <div class="board-column-body">
+                        ${ungrouped.map(t => renderBoardCard(t)).join('')}
+                    </div>
+                </div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderBoardCard(task) {
+            const priorityColors = { high: '#f54a45', medium: '#ff7d00', low: '#8f959e' };
+            const statusLabels = { todo: '待办', doing: '进行中', done: '已完成' };
+            let tagsHtml = '';
+            if (task.tags && task.tags.length > 0) {
+                task.tags.slice(0, 3).forEach((tag, i) => {
+                    const ci = i % TAG_COLORS.length;
+                    tagsHtml += `<span class="tag" style="background:${TAG_COLORS[ci]};color:${TAG_TEXT_COLORS[ci]};font-size:11px">${escapeHtml(tag)}</span>`;
+                });
+            }
+            return `<div class="board-card" draggable="true"
+                ondragstart="dragStart(event,'${task.id}')"
+                ondragend="dragEnd(event)"
+                onclick="editTask('${task.id}')">
+                <div class="card-header">
+                    <div class="card-title">${escapeHtml(task.title)}</div>
+                    <div style="color:${priorityColors[task.priority]};font-size:14px">●</div>
+                </div>
+                <div class="card-status ${task.status}">${statusLabels[task.status]}</div>
+                <div class="card-tags">${tagsHtml}</div>
+                <div class="card-footer">
+                    <div class="card-meta">
+                        <div class="progress-bar" style="width:50px"><div class="progress-fill" style="width:${task.progress}%"></div></div>
+                        <span>${task.progress}%</span>
+                    </div>
+                    <div class="assignee">
+                        <div class="avatar" style="width:18px;height:18px;font-size:9px">${task.assignee ? task.assignee.charAt(0).toUpperCase() : '?'}</div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ==================== 交互 ====================
+        function switchView(view) {
+            currentView = view;
+            document.getElementById('btnListView').classList.toggle('active', view === 'list');
+            document.getElementById('btnBoardView').classList.toggle('active', view === 'board');
+            render();
+        }
+
+        function toggleGroup(gid) {
+            if (collapsedGroups.has(gid)) collapsedGroups.delete(gid);
+            else collapsedGroups.add(gid);
+            saveData();
+            renderListView();
+        }
+
+        function toggleTaskStatus(tid) {
+            const task = data.tasks.find(t => t.id === tid);
+            if (!task) return;
+            task.status = task.status === 'done' ? 'todo' : 'done';
+            if (task.status === 'done') {
+                task.progress = 100;
+                autoGroupOnComplete(task);
+            }
+            saveData();
+            render();
+        }
+
+        // 拖拽
+        function dragStart(e, tid) {
+            draggedTaskId = tid;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        function dragEnd(e) {
+            e.target.classList.remove('dragging');
+            document.querySelectorAll('.board-column-body').forEach(c => c.classList.remove('drag-over'));
+        }
+        function allowDrop(e) { e.preventDefault(); }
+        function dragEnter(e) {
+            e.preventDefault();
+            const col = e.target.closest('.board-column-body');
+            if (col) col.classList.add('drag-over');
+        }
+        function dragLeave(e) {
+            const col = e.target.closest('.board-column-body');
+            if (col) col.classList.remove('drag-over');
+        }
+        function dropOnGroup(e, gid) {
+            e.preventDefault();
+            const col = e.target.closest('.board-column-body');
+            if (!col || !draggedTaskId) return;
+            col.classList.remove('drag-over');
+            const task = data.tasks.find(t => t.id === draggedTaskId);
+            if (task && task.groupId !== gid) {
+                task.groupId = gid;
+                saveData();
+                render();
+            }
+            draggedTaskId = null;
+        }
+
+        // ==================== 任务弹窗 ====================
+        let currentTags = [];
+        let currentSubtasks = [];
+
+        function openTaskDrawer(taskId, defaultGroupId) {
+            editingTaskId = taskId || null;
+            document.getElementById('drawerTitle').textContent = taskId ? '编辑任务' : '新建任务';
+            document.getElementById('deleteTaskBtn').style.display = taskId ? 'inline-flex' : 'none';
+
+            const projSelect = document.getElementById('taskProject');
+            projSelect.innerHTML = data.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+            const modSelect = document.getElementById('taskModule');
+            modSelect.innerHTML = data.modules.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+
+            if (taskId) {
+                const task = data.tasks.find(t => t.id === taskId);
+                document.getElementById('taskTitle').value = task.title;
+                document.getElementById('taskDesc').value = task.desc || '';
+                document.getElementById('taskAssignee').value = task.assignee || '';
+                document.getElementById('taskPriority').value = task.priority;
+                document.getElementById('taskStartDate').value = task.startDate || '';
+                document.getElementById('taskEndDate').value = task.endDate || '';
+                document.getElementById('taskProject').value = task.projectId;
+                document.getElementById('taskModule').value = task.moduleId;
+                updateTaskGroupSelect(task.projectId);
+                document.getElementById('taskGroup').value = task.groupId;
+                document.getElementById('taskStatus').value = task.status;
+                document.getElementById('taskProgressRange').value = task.progress;
+                document.getElementById('taskProgressNum').value = task.progress;
+                currentTags = [...(task.tags || [])];
+                currentSubtasks = JSON.parse(JSON.stringify(task.subtasks || []));
+            } else {
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskDesc').value = '';
+                document.getElementById('taskAssignee').value = '';
+                document.getElementById('taskPriority').value = 'medium';
+                document.getElementById('taskStartDate').value = '';
+                document.getElementById('taskEndDate').value = '';
+                document.getElementById('taskProject').value = currentProjectId;
+                document.getElementById('taskModule').value = currentModuleId;
+                updateTaskGroupSelect(currentProjectId);
+                let selectedGroup = defaultGroupId || '';
+                if (!selectedGroup) {
+                    const matched = matchGroupByKeywords('', currentProjectId);
+                    if (matched) selectedGroup = matched;
+                }
+                document.getElementById('taskGroup').value = selectedGroup;
+                document.getElementById('taskStatus').value = 'todo';
+                document.getElementById('taskProgressRange').value = 0;
+                document.getElementById('taskProgressNum').value = 0;
+                currentTags = [];
+                currentSubtasks = [];
+            }
+
+            renderTags();
+            renderSubtasks();
+            document.getElementById('drawerOverlay').classList.add('active');
+            document.getElementById('taskDrawer').classList.add('active');
+            setTimeout(() => document.getElementById('taskTitle').focus(), 100);
+        }
+
+        function autoMatchGroup() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const projectId = document.getElementById('taskProject').value;
+            if (!title || !projectId) return;
+            const matchedId = matchGroupByKeywords(title, projectId);
+            if (matchedId) {
+                document.getElementById('taskGroup').value = matchedId;
+            }
+        }
+
+        function onProjectChange() {
+            const pid = document.getElementById('taskProject').value;
+            const modSelect = document.getElementById('taskModule');
+            const modules = getProjectModules(pid);
+            modSelect.innerHTML = modules.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+            if (modules.length > 0) {
+                modSelect.value = modules[0].id;
+            }
+            updateTaskGroupSelect(pid);
+        }
+
+        function updateTaskGroupSelect(projectId) {
+            const groupSelect = document.getElementById('taskGroup');
+            const groups = getProjectGroups(projectId);
+            groupSelect.innerHTML = groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)} ${g.isSystem ? '(系统)' : ''}</option>`).join('');
+            if (groups.length === 0) {
+                groupSelect.innerHTML = '<option value="">暂无分组</option>';
+            }
+        }
+
+        function closeTaskDrawer() {
+            document.getElementById('drawerOverlay').classList.remove('active');
+            document.getElementById('taskDrawer').classList.remove('active');
+            editingTaskId = null;
+        }
+
+        function syncProgress(from) {
+            if (from === 'range') {
+                document.getElementById('taskProgressNum').value = document.getElementById('taskProgressRange').value;
+            } else {
+                document.getElementById('taskProgressRange').value = document.getElementById('taskProgressNum').value;
+            }
+        }
+
+        function renderTags() {
+            const container = document.getElementById('tagContainer');
+            let html = '';
+            currentTags.forEach((tag, i) => {
+                const ci = i % TAG_COLORS.length;
+                html += `<span class="tag-chip" style="background:${TAG_COLORS[ci]};color:${TAG_TEXT_COLORS[ci]}">
+                    ${escapeHtml(tag)}<span class="remove" onclick="removeTag('${tag}')">&times;</span>
+                </span>`;
+            });
+            html += '<input type="text" class="tag-input" id="tagInput" placeholder="输入标签按回车添加">';
+            container.innerHTML = html;
+            const input = document.getElementById('tagInput');
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter' && input.value.trim()) {
+                    if (!currentTags.includes(input.value.trim())) currentTags.push(input.value.trim());
+                    renderTags();
+                    setTimeout(() => document.getElementById('tagInput').focus(), 10);
+                }
+                if (e.key === 'Backspace' && !input.value && currentTags.length > 0) {
+                    currentTags.pop();
+                    renderTags();
+                }
+            };
+        }
+        function removeTag(tag) {
+            currentTags = currentTags.filter(t => t !== tag);
+            renderTags();
+        }
+
+        function renderSubtasks() {
+            const container = document.getElementById('subtaskList');
+            container.innerHTML = currentSubtasks.map((st, i) => `
+                <div class="subtask-item">
+                    <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleSubtask(${i})">
+                    <input type="text" class="subtask-text ${st.done ? 'done' : ''}" value="${escapeHtml(st.text)}"
+                        onchange="updateSubtaskText(${i}, this.value)">
+                    <button class="subtask-delete" onclick="removeSubtask(${i})">&times;</button>
+                </div>
+            `).join('');
+        }
+        function addSubtask() {
+            currentSubtasks.push({ id: generateId('st'), text: '', done: false });
+            renderSubtasks();
+            setTimeout(() => {
+                const inputs = document.querySelectorAll('.subtask-text');
+                if (inputs.length > 0) inputs[inputs.length - 1].focus();
+            }, 10);
+        }
+        function toggleSubtask(i) {
+            currentSubtasks[i].done = !currentSubtasks[i].done;
+            renderSubtasks();
+        }
+        function updateSubtaskText(i, text) {
+            currentSubtasks[i].text = text;
+        }
+        function removeSubtask(i) {
+            currentSubtasks.splice(i, 1);
+            renderSubtasks();
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            if (!title) { alert('请输入任务标题'); return; }
+
+            const taskData = {
+                title,
+                desc: document.getElementById('taskDesc').value.trim(),
+                assignee: document.getElementById('taskAssignee').value.trim(),
+                priority: document.getElementById('taskPriority').value,
+                startDate: document.getElementById('taskStartDate').value,
+                endDate: document.getElementById('taskEndDate').value,
+                projectId: document.getElementById('taskProject').value,
+                moduleId: document.getElementById('taskModule').value,
+                groupId: document.getElementById('taskGroup').value,
+                status: document.getElementById('taskStatus').value,
+                progress: parseInt(document.getElementById('taskProgressNum').value) || 0,
+                tags: [...currentTags],
+                subtasks: JSON.parse(JSON.stringify(currentSubtasks.filter(st => st.text.trim())))
+            };
+
+            if (editingTaskId) {
+                const idx = data.tasks.findIndex(t => t.id === editingTaskId);
+                if (idx >= 0) data.tasks[idx] = { ...data.tasks[idx], ...taskData };
+            } else {
+                data.tasks.push({ id: generateId('t'), ...taskData });
+            }
+
+            saveData();
+            render();
+            closeTaskDrawer();
+        }
+
+        function editTask(tid) { openTaskDrawer(tid); }
+
+        function deleteTask() {
+            if (!editingTaskId) return;
+            if (!confirm('确定删除此任务？')) return;
+            data.tasks = data.tasks.filter(t => t.id !== editingTaskId);
+            saveData();
+            render();
+            closeTaskDrawer();
+        }
+
+        // ==================== 项目管理 ====================
+        let editingProjectId = null;
+
+        function openProjectModal() {
+            editingProjectId = null;
+            document.getElementById('projectModalTitle').textContent = '新建项目';
+            document.getElementById('editProjectId').value = '';
+            document.getElementById('projectName').value = '';
+            document.getElementById('deleteProjectBtn').style.display = 'none';
+            renderColorOptions();
+            document.getElementById('projectModal').classList.add('active');
+            document.getElementById('projectName').focus();
+        }
+
+        function editProject(pid) {
+            const p = data.projects.find(x => x.id === pid);
+            if (!p) return;
+            editingProjectId = pid;
+            document.getElementById('projectModalTitle').textContent = '编辑项目';
+            document.getElementById('editProjectId').value = pid;
+            document.getElementById('projectName').value = p.name;
+            document.getElementById('deleteProjectBtn').style.display = 'inline-flex';
+            renderColorOptions(p.color);
+            document.getElementById('projectModal').classList.add('active');
+            document.getElementById('projectName').focus();
+        }
+
+        function renderColorOptions(selectedColor) {
+            const container = document.getElementById('colorOptions');
+            container.innerHTML = COLORS.map(c =>
+                `<div class="color-option ${c === selectedColor ? 'selected' : ''}" style="background:${c}" data-color="${c}" onclick="selectColor(this)"></div>`
+            ).join('');
+        }
+
+        function closeProjectModal() {
+            document.getElementById('projectModal').classList.remove('active');
+            editingProjectId = null;
+        }
+        function selectColor(el) {
+            document.querySelectorAll('.color-option').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+        function saveProject() {
+            const name = document.getElementById('projectName').value.trim();
+            if (!name) { alert('请输入项目名称'); return; }
+            const selected = document.querySelector('.color-option.selected');
+            const color = selected ? selected.dataset.color : COLORS[0];
+
+            if (editingProjectId) {
+                const p = data.projects.find(x => x.id === editingProjectId);
+                if (p) { p.name = name; p.color = color; }
+            } else {
+                const newId = generateId('p');
+                data.projects.push({ id: newId, name, color });
+                data.groups.push(
+                    { id: generateId('g'), name: '待办', projectId: newId, order: 0, keywords: [], isSystem: true },
+                    { id: generateId('g'), name: '近期工作', projectId: newId, order: 1, keywords: ['近期','紧急','马上'], isSystem: false },
+                    { id: generateId('g'), name: '临时工作', projectId: newId, order: 2, keywords: ['临时','突发','应急'], isSystem: false },
+                    { id: generateId('g'), name: '未来工作', projectId: newId, order: 3, keywords: ['未来','计划','筹备'], isSystem: false },
+                    { id: generateId('g'), name: '已完成', projectId: newId, order: 99, keywords: [], isSystem: true }
+                );
+            }
+            saveData();
+            render();
+            closeProjectModal();
+        }
+        function deleteProject() {
+            if (!editingProjectId) return;
+            deleteProjectById(editingProjectId);
+            closeProjectModal();
+        }
+        function deleteProjectById(pid) {
+            const p = data.projects.find(x => x.id === pid);
+            if (!p) return;
+            if (data.projects.length <= 1) { alert('至少保留一个项目'); return; }
+            const taskCount = data.tasks.filter(t => t.projectId === pid).length;
+            const modCount = data.modules.filter(m => m.projectId === pid).length;
+            const msg = taskCount > 0 || modCount > 0
+                ? `「${p.name}」下有 ${modCount} 个模块、${taskCount} 个任务，删除后这些数据将一并删除。确定删除吗？`
+                : `确定删除项目「${p.name}」吗？`;
+            if (!confirm(msg)) return;
+            data.projects = data.projects.filter(p => p.id !== pid);
+            data.modules = data.modules.filter(m => m.projectId !== pid);
+            data.groups = data.groups.filter(g => g.projectId !== pid);
+            data.tasks = data.tasks.filter(t => t.projectId !== pid);
+            if (currentProjectId === pid) {
+                currentProjectId = data.projects[0]?.id || '';
+                const modules = getProjectModules(currentProjectId);
+                currentModuleId = modules[0]?.id || '';
+            }
+            saveData();
+            render();
+        }
+
+        // ==================== 工作模块管理 ====================
+        let editingModuleId = null;
+
+        function openModuleModal() {
+            editingModuleId = null;
+            document.getElementById('moduleModalTitle').textContent = '新建工作模块';
+            document.getElementById('editModuleId').value = '';
+            document.getElementById('moduleName').value = '';
+            document.getElementById('deleteModuleBtn').style.display = 'none';
+            document.getElementById('moduleModal').classList.add('active');
+            document.getElementById('moduleName').focus();
+        }
+
+        function editModule(mid) {
+            const m = data.modules.find(x => x.id === mid);
+            if (!m) return;
+            editingModuleId = mid;
+            document.getElementById('moduleModalTitle').textContent = '编辑工作模块';
+            document.getElementById('editModuleId').value = mid;
+            document.getElementById('moduleName').value = m.name;
+            document.getElementById('deleteModuleBtn').style.display = 'inline-flex';
+            document.getElementById('moduleModal').classList.add('active');
+            document.getElementById('moduleName').focus();
+        }
+
+        function closeModuleModal() {
+            document.getElementById('moduleModal').classList.remove('active');
+            editingModuleId = null;
+        }
+
+        function saveModule() {
+            const name = document.getElementById('moduleName').value.trim();
+            if (!name) { alert('请输入工作模块名称'); return; }
+
+            if (editingModuleId) {
+                const m = data.modules.find(x => x.id === editingModuleId);
+                if (m) m.name = name;
+            } else {
+                const modules = getProjectModules(currentProjectId);
+                const maxOrder = modules.length > 0 ? Math.max(...modules.map(m => m.order)) : 0;
+                data.modules.push({ id: generateId('m'), name, projectId: currentProjectId, order: maxOrder + 1 });
+            }
+            saveData();
+            render();
+            closeModuleModal();
+        }
+
+        function deleteModule() {
+            if (!editingModuleId) return;
+            deleteModuleById(editingModuleId);
+            closeModuleModal();
+        }
+
+        function deleteModuleById(mid) {
+            const m = data.modules.find(x => x.id === mid);
+            if (!m) return;
+            const modules = getProjectModules(m.projectId);
+            if (modules.length <= 1) { alert('至少保留一个工作模块'); return; }
+            const taskCount = data.tasks.filter(t => t.moduleId === mid).length;
+            const msg = taskCount > 0
+                ? `「${m.name}」下有 ${taskCount} 个任务，删除后这些任务将一并删除。确定删除吗？`
+                : `确定删除工作模块「${m.name}」吗？`;
+            if (!confirm(msg)) return;
+            data.modules = data.modules.filter(x => x.id !== mid);
+            data.tasks = data.tasks.filter(t => t.moduleId !== mid);
+            if (currentModuleId === mid) {
+                const remaining = getProjectModules(currentProjectId);
+                currentModuleId = remaining[0]?.id || '';
+            }
+            saveData();
+            render();
+        }
+
+        // ==================== 分组管理 ====================
+        let editingGroupId = null;
+
+        function openGroupModal() {
+            editingGroupId = null;
+            currentGroupKeywords = [];
+            document.getElementById('groupModalTitle').textContent = '新建分组';
+            document.getElementById('editGroupId').value = '';
+            document.getElementById('groupName').value = '';
+            document.getElementById('deleteGroupBtn').style.display = 'none';
+            renderGroupKeywords();
+            document.getElementById('groupModal').classList.add('active');
+            document.getElementById('groupName').focus();
+        }
+
+        function openGroupModalFromTask() {
+            pendingGroupModalProjectId = document.getElementById('taskProject').value;
+            openGroupModal();
+        }
+
+        function editGroup(gid) {
+            const g = data.groups.find(x => x.id === gid);
+            if (!g) return;
+            editingGroupId = gid;
+            currentGroupKeywords = [...(g.keywords || [])];
+            document.getElementById('groupModalTitle').textContent = '编辑分组';
+            document.getElementById('editGroupId').value = gid;
+            document.getElementById('groupName').value = g.name;
+            document.getElementById('deleteGroupBtn').style.display = g.isSystem ? 'none' : 'inline-flex';
+            renderGroupKeywords();
+            document.getElementById('groupModal').classList.add('active');
+            document.getElementById('groupName').focus();
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').classList.remove('active');
+            editingGroupId = null;
+            currentGroupKeywords = [];
+        }
+
+        function renderGroupKeywords() {
+            const container = document.getElementById('kwContainer');
+            let html = '';
+            currentGroupKeywords.forEach(kw => {
+                html += `<span class="kw-chip">${escapeHtml(kw)}<span class="remove" onclick="removeGroupKeyword('${kw}')">&times;</span></span>`;
+            });
+            html += '<input type="text" class="kw-input" id="kwInput" placeholder="输入关键字按回车添加">';
+            container.innerHTML = html;
+            const input = document.getElementById('kwInput');
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter' && input.value.trim()) {
+                    if (!currentGroupKeywords.includes(input.value.trim())) currentGroupKeywords.push(input.value.trim());
+                    renderGroupKeywords();
+                    setTimeout(() => document.getElementById('kwInput').focus(), 10);
+                }
+                if (e.key === 'Backspace' && !input.value && currentGroupKeywords.length > 0) {
+                    currentGroupKeywords.pop();
+                    renderGroupKeywords();
+                }
+            };
+        }
+
+        function removeGroupKeyword(kw) {
+            currentGroupKeywords = currentGroupKeywords.filter(k => k !== kw);
+            renderGroupKeywords();
+        }
+
+        function saveGroup() {
+            const name = document.getElementById('groupName').value.trim();
+            if (!name) { alert('请输入分组名称'); return; }
+
+            const targetProjectId = pendingGroupModalProjectId || currentProjectId;
+
+            if (editingGroupId) {
+                const g = data.groups.find(x => x.id === editingGroupId);
+                if (g) {
+                    if (g.isSystem) { alert('系统分组不可编辑'); return; }
+                    g.name = name;
+                    g.keywords = [...currentGroupKeywords];
+                }
+            } else {
+                const groups = getProjectGroups(targetProjectId);
+                const maxOrder = groups.length > 0 ? Math.max(...groups.map(g => g.order)) : 0;
+                data.groups.push({
+                    id: generateId('g'), name,
+                    projectId: targetProjectId,
+                    order: maxOrder + 1, keywords: [...currentGroupKeywords], isSystem: false
+                });
+            }
+            saveData();
+            render();
+            if (pendingGroupModalProjectId) {
+                updateTaskGroupSelect(pendingGroupModalProjectId);
+                const newGroups = getProjectGroups(pendingGroupModalProjectId);
+                if (newGroups.length > 0) {
+                    document.getElementById('taskGroup').value = newGroups[newGroups.length - 1].id;
+                }
+            }
+            pendingGroupModalProjectId = '';
+            closeGroupModal();
+        }
+
+        function deleteGroup() {
+            if (!editingGroupId) return;
+            deleteGroupById(editingGroupId);
+            closeGroupModal();
+        }
+
+        function deleteGroupById(gid) {
+            const g = data.groups.find(x => x.id === gid);
+            if (!g) return;
+            if (g.isSystem) { alert('系统分组不可删除'); return; }
+            const taskCount = data.tasks.filter(t => t.groupId === gid).length;
+            const msg = taskCount > 0
+                ? `「${g.name}」下有 ${taskCount} 个任务，删除后这些任务将变为未分组。确定删除吗？`
+                : `确定删除分组「${g.name}」吗？`;
+            if (!confirm(msg)) return;
+            data.groups = data.groups.filter(x => x.id !== gid);
+            data.tasks.forEach(t => { if (t.groupId === gid) t.groupId = ''; });
+            collapsedGroups.delete(gid);
+            saveData();
+            render();
+        }
+
+        // ==================== 导入导出 ====================
+        function exportData() {
+            const blob = new Blob([JSON.stringify({...data, collapsedGroups: Array.from(collapsedGroups)}, null, 2)], {type:'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `project_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.projects && imported.tasks && imported.modules && imported.groups) {
+                        data = { projects: imported.projects, modules: imported.modules, groups: imported.groups, tasks: imported.tasks };
+                        if (imported.collapsedGroups) collapsedGroups = new Set(imported.collapsedGroups);
+                        saveData();
+                        currentProjectId = data.projects[0]?.id || '';
+                        const modules = getProjectModules(currentProjectId);
+                        currentModuleId = modules[0]?.id || '';
+                        render();
+                        alert('导入成功！');
+                    } else { alert('数据格式不正确'); }
+                } catch(err) { alert('文件解析失败'); }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            loadData();
+            render();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeTaskDrawer();
+                    closeProjectModal();
+                    closeModuleModal();
+                    closeGroupModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
